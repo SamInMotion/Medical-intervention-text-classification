@@ -10,7 +10,7 @@ The project has two related strands.
 
 The first is the original thesis pipeline: given a set of PubMed abstracts on dementia interventions, the pipeline tokenises them, optionally enriches them with synonyms and parent concepts from the NEO ontology (a SNOMED-CT-derived subset with 1,611 medical concepts), and classifies them using regularised logistic regression. The ontology enrichment compensates for vocabulary mismatch in small datasets by adding semantic context that a bag-of-words model would otherwise miss. Five-fold stratified cross-validation across all 11 preprocessing configurations gives 80 to 86% accuracy on 150 manually annotated abstracts. The simplest configurations (raw trigrams, no ontology enrichment) perform as well as or better than enriched ones. This finding revised the original thesis results.
 
-The second strand extends the methodology to the Cohen et al. (2006) drug-class benchmark and adds a transformer-based classifier comparison. The Cohen benchmark provides 15 drug-class systematic review topics with PubMed identifiers, inclusion labels, and expert MeSH annotations from the NLM indexers. The extension uses three of those topics (Statins, Opioids, ADHD) to ask a specific question: when the input text is augmented with MeSH terms, does it matter whether those terms come from human expert annotation or from mechanical substring matching against the same vocabulary? Both classifier families are characterised as distributions across reruns and seeds rather than point estimates, and the comparison is topic-stratified rather than pooled across topics. The paper draft is in internal review.
+The second strand extends the methodology to the Cohen et al. (2006) drug-class benchmark and adds a transformer-based classifier comparison. The Cohen benchmark provides 15 drug-class systematic review topics with PubMed identifiers, inclusion labels, and expert MeSH annotations from the NLM indexers. The extension uses three of those topics (Statins, Opioids, ADHD) to ask a specific question: when the input text is augmented with MeSH terms, does it matter whether those terms come from human expert annotation or from mechanical substring matching against the same vocabulary? Both classifier families are characterised as distributions across reruns and seeds rather than point estimates, and the comparison is topic-stratified rather than pooled across topics. The manuscript is under review at the Northern European Journal of Language Technology (NEJLT), and a preprint is on arXiv ([2607.21685](https://arxiv.org/abs/2607.21685)).
 
 ## Project history
 
@@ -203,12 +203,20 @@ The Cohen benchmark extension fixes Workflow 8 (the thesis-identified best) and 
 
 ## Citation
 
-The Cohen benchmark extension paper is in internal review. Citation details will be added when the paper is publicly available.
+If you use this work, please cite the manuscript:
+
+> Okoe-Mensah, S. M. *Evaluation design conditions the expert-vs-auto MeSH gap: a controlled comparison of bag-of-words and BiomedBERT on the Cohen benchmark.* Submitted to the Northern European Journal of Language Technology (NEJLT). Preprint: [arXiv:2607.21685](https://arxiv.org/abs/2607.21685).
+
+The code archived with the preprint (release `v1.0-arxiv`) is on Zenodo: [10.5281/zenodo.21626925](https://doi.org/10.5281/zenodo.21626925). This repository has changed since that release.
+
+The original thesis:
+
+> Okoe-Mensah, S. M. (2023). *Text Classification for the Automation of Article Selection on the Effectiveness of Medical Interventions.* Master's thesis, University of Bergen.
 
 ## Acknowledgements
 
-The original thesis work was supervised by Prof. Koenraad De Smedt (University of Bergen). Christer Johansson (University of Bergen) served on the thesis evaluation committee. The NEO ontology and the dementia abstracts collection were prepared by collaborators whose work the thesis built on.
+The original thesis work was supervised by Prof. Koenraad De Smedt (University of Bergen). Christer Johansson (University of Bergen) served on the thesis evaluation committee. The thesis also credits Prof. De Smedt with helping to write some of the Python code for data acquisition and analysis. The abstracts were retrieved from PubMed and PubMed Central using the identifiers cited in a Cochrane systematic review of multi-domain interventions for preventing dementia and cognitive decline (Hafdi, Hoevenaar-Blom and Richard, 2021, doi:10.1002/14651858.CD013572.pub2); the Neurologic Examination Ontology (NEO) was obtained from NCBO BioPortal. The thesis acknowledges the people who helped with problem formulation, data selection and NEO guidance.
 
 ## License
 
-MIT License. See LICENSE file (to be added).
+The code is released under the MIT License; see [LICENSE](LICENSE). The Cohen benchmark labels, the cached PubMed records and the NEO ontology are third-party data and remain subject to their sources' terms of use.
