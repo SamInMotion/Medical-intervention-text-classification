@@ -79,7 +79,7 @@ The analysis pipeline consists of:
 - `paper_experiments/parse_bow_experiments.py` and `paper_experiments/power_analysis.py` — the subsampling and 10-fold results, and the power analysis.
 - `paper_experiments/audit_token_lengths.py` — BiomedBERT token-length and truncation audit (downloads the tokenizer; pass `--tsv-path data/cohen/epc-ir.clean.tsv --cache-dir data/cohen/cache`).
 - `scripts/fig_design_sensitivity.py` — design-sensitivity figure (Figure 1 in the manuscript; values hardcoded from the summaries above).
-- `scripts/make_fig1_gap_forest.py` — cross-topic forest plot (Figure 2 in the manuscript; see Known issues).
+- `scripts/make_fig1_gap_forest.py` — cross-topic forest plot (Figure 2 in the manuscript).
 - Historical, not runnable on the current outputs because they expect filenames without the `_seed` suffix: `bootstrap_paired_permutation.py`, `demo_statistical_analysis.py`, `scripts/make_paper_artifacts.py`. Superseded generators are in `archive/`.
 
 Per-claim-to-data mapping with regeneration commands is in [REPRODUCING.md](REPRODUCING.md).
@@ -206,11 +206,14 @@ python paper_experiments/power_analysis.py
 # design-sensitivity figure
 python scripts/fig_design_sensitivity.py
 
+# cross-topic forest plot (Figure 2 in the manuscript)
+python scripts/make_fig1_gap_forest.py
+
 # expert-vs-mechanical assignment analysis (needs the cache copy above)
 python -m paper_experiments.mesh_assignment_analysis --topic Statins --email you@example.com
 ```
 
-These commands reproduce the committed outputs from the archived per-fold files, apart from line endings and PDF creation dates. The forest plot `scripts/make_fig1_gap_forest.py` is covered under Known issues.
+These commands reproduce the committed outputs from the archived per-fold files, apart from line endings and PDF creation dates.
 
 **Run tests:**
 
@@ -255,7 +258,6 @@ Possible extensions, none of them committed:
 These are open and are removed from this list when fixed.
 
 - The Nadeau-Bengio fields (`nb_t`, `nb_p`) in `outputs/bert_per_fold_bootstrap.json` are computed incorrectly (the corrected standard error is divided by the square root of n a second time), `bow_stats_results.json` uses mean/SD, and `analysis_results_full_v2.json` records a correction factor of 1.0. The manuscript does not use them.
-- `scripts/make_fig1_gap_forest.py` on this branch writes `fig1_gap_forest_v3.*` and annotates the BoW Statins point with an incorrect attribution to Cohen et al. (2006); the shipped `outputs/fig1_gap_forest.*` carries the same label.
 - `paper_experiments/audit_token_lengths.py` defaults to `data/` paths that do not exist; pass `--tsv-path` and `--cache-dir`.
 - `docs/Cohen_BERT_Extension_Results_Consolidation_v4.md` and parts of `REPRODUCING.md` predate the final analysis; their minimum-detectable-effect values (0.085, 0.189, 0.286) and the BiomedBERT Statins interval [-0.011, +0.052] are superseded.
 - `paper_experiments/audit_bow_bert_data_parity.md` states that the mechanical-MeSH input includes the title; it does not.
