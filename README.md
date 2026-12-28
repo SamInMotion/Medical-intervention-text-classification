@@ -18,6 +18,38 @@ A 2026 re-analysis of the same 150 abstracts with five-fold stratified cross-val
 
 The second strand extends the methodology to the Cohen et al. (2006) drug-class benchmark and adds a transformer-based classifier comparison. The Cohen benchmark provides 15 drug-class systematic review topics with PubMed identifiers, inclusion labels, and expert MeSH annotations from the NLM indexers. The extension uses three of those topics (Statins, Opioids, ADHD) to ask a specific question: when the input text is augmented with MeSH terms, does it matter whether those terms come from human expert annotation or from mechanical substring matching against the same vocabulary? Both classifier families are characterised as distributions across reruns and seeds rather than point estimates, and results are reported per topic, with pooled summaries for completeness. The manuscript is under review at the Northern European Journal of Language Technology (NEJLT), and a preprint is on arXiv ([2607.21685](https://arxiv.org/abs/2607.21685)).
 
+## System overview
+
+The repository is one evaluation pipeline with two front ends: the original thesis workflows (dementia abstracts, NEO enrichment) and the 2026 Cohen benchmark study. Both share the preprocessing, feature-extraction and evaluation code.
+
+```mermaid
+flowchart LR
+  A["Cohen TSV: PMIDs and labels"] --> C["benchmark_loader: Entrez fetch and local cache"]
+  B["PubMed records and expert MeSH via NCBI Entrez"] --> C
+  C --> D["Four text modes: abstract, title + abstract, + expert MeSH, + mechanical MeSH"]
+  M["auto_mesh: vocabulary and substring matching"] --> D
+  D --> E1["Bag-of-words: trigram tokens, 1,000 binary features, logistic regression"]
+  D --> E2["BiomedBERT: fine-tuned classifier, 5 folds x 5 seeds"]
+  E1 --> F["Stratified k-fold evaluation: WSS@95%, AUC, accuracy per fold"]
+  E2 --> F
+  F --> G["Per-fold .txt and .json outputs"]
+  G --> H["Statistics: bootstrap intervals, permutation tests, power analysis"]
+  H --> I["Figures and tables"]
+  I --> J["PROVENANCE.md and REPRODUCING.md"]
+```
+
+| Stage | What happens | Code | Output |
+|---|---|---|---|
+| Data | Cohen benchmark labels; PubMed records and expert MeSH fetched once through NCBI Entrez and cached | `src/benchmark_loader.py` | `data/cohen/pubmed_cache/` |
+| Text modes | Four inputs per article: abstract, title plus abstract, plus expert MeSH, abstract plus mechanical MeSH | `src/cohen_pipeline.py`, `src/auto_mesh.py` | model input text |
+| Features and models | Bag-of-words with 11 workflow configurations; fine-tuned BiomedBERT | `src/preprocessing.py`, `src/features.py`, `src/config.py`, `src/bert_models.py` | trained classifiers |
+| Evaluation | Stratified k-fold cross-validation with WSS@95%, AUC and accuracy per fold | `src/evaluation.py`, `src/cohen_pipeline.py`, `src/cohen_bert_pipeline.py` | `outputs/*.txt` and per-fold `.json` |
+| Repeats | Seven bag-of-words reruns, five BiomedBERT seeds, subsampling and 10-fold robustness runs | `scripts/run_bow_multirun.sh`, `notebooks/`, `paper_experiments/` | multi-run and multi-seed summaries |
+| Statistics | Bootstrap intervals, permutation tests, power analysis | `parse_bow_multirun.py`, `scripts/bootstrap_bert_per_fold.py`, `paper_experiments/power_analysis.py` | `outputs/*.json` |
+| Figures and ledgers | Forest plot, design-sensitivity figure, claim-to-source map | `scripts/make_fig1_gap_forest.py`, `scripts/fig_design_sensitivity.py` | `outputs/fig*`, `PROVENANCE.md` |
+
+The thesis strand (`src/pipeline.py`) feeds the thesis abstracts through the same preprocessing and models with NEO enrichment; its data files are not in the repository.
+
 ## Project history
 
 The original thesis code was written as Jupyter notebooks (Google Colab) and submitted with the thesis. They were at the repository root in the early `v2.0-infastructure` branch and are no longer there; `classify_abstracts_new.py` is a standalone script version of the thesis pipeline.
@@ -116,7 +148,7 @@ Per-claim-to-data mapping with regeneration commands is in [REPRODUCING.md](REPR
 
 |-- archive/ # superseded scripts and figures
 
-|-- docs/ # working documents; some are superseded (see Known issues)
+|-- docs/ # working documents; superseded ones carry a banner
 
 `-- parse_bow_multirun.py, bootstrap_paired_permutation.py, demo_statistical_analysis.py,
 bow_stats_results.json, classify_abstracts_new.py # root-level scripts and data
@@ -265,11 +297,8 @@ Possible extensions, none of them committed:
 - **Other terminologies.** The thesis used NEO and this extension uses MeSH. Testing SNOMED CT, UMLS or other terminologies would need a benchmark with suitable annotations.
 - **Other transformer architectures.** BiomedBERT-base is one model in a wider family; BioBERT, BioLinkBERT, larger biomedical models and recent biomedical large language models are natural comparators.
 
-## Known issues
+## Known limitations
 
-These are open and are removed from this list when fixed.
-
-- `docs/Cohen_BERT_Extension_Results_Consolidation_v4.md` and parts of `REPRODUCING.md` predate the final analysis; their minimum-detectable-effect values (0.085, 0.189, 0.286) and the BiomedBERT Statins interval [-0.011, +0.052] are superseded.
 - BoW per-fold results are not exactly reproducible between reruns (see above), so the archived outputs, not a rerun, are the reference for the reported numbers.
 
 ## Citation
