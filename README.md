@@ -300,6 +300,7 @@ Possible extensions, none of them committed:
 ## Known limitations
 
 - BoW per-fold results are not exactly reproducible between reruns (see above), so the archived outputs, not a rerun, are the reference for the reported numbers.
+- The Nadeau-Bengio blocks stored in `bow_stats_results.json` (correction factor 1.0) and in `outputs/analysis_results_full_v2.json` (not checked), and the function in `notebooks/cohen_bert_audit.ipynb` (which uses the train/test ratio divided by n instead of n_test/n_train), do not apply the correction correctly. The manuscript does not use them. `scripts/bootstrap_bert_per_fold.py` holds a corrected implementation.
 
 ## Citation
 
