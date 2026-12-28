@@ -7,6 +7,7 @@ authors:
     given-names: "Samuel M."
 repository-code: "https://github.com/SamInMotion/Medical-intervention-text-classification"
 license: MIT
+doi: 10.5281/zenodo.21626925
 abstract: "Ontology-informed text classification for systematic-review screening, with an evaluation of expert versus mechanical MeSH assignment on the Cohen benchmark using bag-of-words and BiomedBERT classifiers."
 keywords:
   - systematic review screening

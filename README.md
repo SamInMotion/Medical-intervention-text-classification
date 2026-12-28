@@ -1,5 +1,7 @@
 # Medical Intervention Text Classification
 
+[![tests](https://github.com/SamInMotion/Medical-intervention-text-classification/actions/workflows/tests.yml/badge.svg)](https://github.com/SamInMotion/Medical-intervention-text-classification/actions/workflows/tests.yml)
+
 Automated screening of PubMed abstracts for systematic reviews on dementia and cognitive decline interventions. Classifies abstracts as relevant (include) or irrelevant (exclude) using logistic regression with ontology-based feature enrichment, with an extension to BiomedBERT on the Cohen et al. (2006) drug-class benchmark.
 
 Developed as part of a Master's thesis in Linguistics, Computational Track at the University of Bergen (thesis 2023, degree conferred January 2024) and extended in 2026 with reproducibility infrastructure and a transformer-based comparison.
@@ -67,7 +69,7 @@ The BiomedBERT pipeline uses `microsoft/BiomedNLP-BiomedBERT-base-uncased-abstra
 
 ## Reproducibility infrastructure (2026)
 
-The BiomedBERT pipeline writes per-fold WSS@95%, AUC, and accuracy values to `.json` sibling files alongside the standard `.txt` outputs. This enables downstream statistical analysis (bootstrap intervals and paired permutation tests) without re-running the GPU pipeline. The `nb_t` and `nb_p` fields in `outputs/bert_per_fold_bootstrap.json` come from a Nadeau-Bengio computation that is known to be incorrect (see Known issues) and should not be used. The audit notebook (`notebooks/cohen_bert_audit.ipynb`) re-runs the three-topic single-seed analysis with explicit `--seed 42` and compares against pre-audit runs to document per-fold drift between implicit-RNG and explicit-seed conditions. The multi-seed notebook (`notebooks/cohen_bert_multiseed.ipynb`) extends the analysis to five seeds for the two central modes (`title_abstract_mesh` and `auto_mesh`) on each topic; the other two modes have a single seed-42 run, and the per-fold values for Opioids and ADHD seeds other than 42 are stored only in the multi-seed summary files.
+The BiomedBERT pipeline writes per-fold WSS@95%, AUC, and accuracy values to `.json` sibling files alongside the standard `.txt` outputs. This enables downstream statistical analysis (bootstrap intervals and paired permutation tests) without re-running the GPU pipeline. The audit notebook (`notebooks/cohen_bert_audit.ipynb`) re-runs the three-topic single-seed analysis with explicit `--seed 42` and compares against pre-audit runs to document per-fold drift between implicit-RNG and explicit-seed conditions. The multi-seed notebook (`notebooks/cohen_bert_multiseed.ipynb`) extends the analysis to five seeds for the two central modes (`title_abstract_mesh` and `auto_mesh`) on each topic; the other two modes have a single seed-42 run, and the per-fold values for Opioids and ADHD seeds other than 42 are stored only in the multi-seed summary files.
 
 The bag-of-words pipeline exhibits residual non-determinism between identical-command reruns on the current Windows TensorFlow build. Disabling oneDNN did not remove the variation; what remains is consistent with Keras Dense layer initialisation. In the auto-MeSH mode, the order of the appended terms (taken from an unsorted Python set) is a second possible source. The pipeline's existing `set_seeds()` function (which calls `np.random.seed()` and `tf.random.set_seed()`) does not fully control layer init. The methodological response is multi-run characterisation: seven reruns of the same configuration give a per-run mean and range for the central statistic, with the per-run variance reported alongside. Multi-run characterisation is complete for all three Cohen topics (Statins, Opioids, ADHD).
 
@@ -77,7 +79,7 @@ The analysis pipeline consists of:
 - `scripts/bootstrap_bert_per_fold.py` — bootstrap intervals and permutation p-values for the BiomedBERT multi-seed per-fold values (`outputs/bert_per_fold_bootstrap.json`).
 - `paper_experiments/mesh_assignment_analysis.py` — expert versus mechanical assignment analysis.
 - `paper_experiments/parse_bow_experiments.py` and `paper_experiments/power_analysis.py` — the subsampling and 10-fold results, and the power analysis.
-- `paper_experiments/audit_token_lengths.py` — BiomedBERT token-length and truncation audit (downloads the tokenizer; pass `--tsv-path data/cohen/epc-ir.clean.tsv --cache-dir data/cohen/cache`).
+- `paper_experiments/audit_token_lengths.py` — BiomedBERT token-length and truncation audit (downloads the BiomedBERT tokenizer on first use).
 - `scripts/fig_design_sensitivity.py` — design-sensitivity figure (Figure 1 in the manuscript; values hardcoded from the summaries above).
 - `scripts/make_fig1_gap_forest.py` — cross-topic forest plot (Figure 2 in the manuscript).
 - Historical, not runnable on the current outputs because they expect filenames without the `_seed` suffix: `bootstrap_paired_permutation.py`, `demo_statistical_analysis.py`, `scripts/make_paper_artifacts.py`. Superseded generators are in `archive/`.
@@ -267,10 +269,7 @@ Possible extensions, none of them committed:
 
 These are open and are removed from this list when fixed.
 
-- The Nadeau-Bengio fields (`nb_t`, `nb_p`) in `outputs/bert_per_fold_bootstrap.json` are computed incorrectly by `scripts/bootstrap_bert_per_fold.py` and should not be used. The manuscript does not use them.
-- `paper_experiments/audit_token_lengths.py` defaults to `data/` paths that do not exist; pass `--tsv-path` and `--cache-dir`.
 - `docs/Cohen_BERT_Extension_Results_Consolidation_v4.md` and parts of `REPRODUCING.md` predate the final analysis; their minimum-detectable-effect values (0.085, 0.189, 0.286) and the BiomedBERT Statins interval [-0.011, +0.052] are superseded.
-- `paper_experiments/audit_bow_bert_data_parity.md` states that the mechanical-MeSH input includes the title; it does not.
 - BoW per-fold results are not exactly reproducible between reruns (see above), so the archived outputs, not a rerun, are the reference for the reported numbers.
 
 ## Citation
@@ -279,7 +278,7 @@ If you use this work, please cite the manuscript:
 
 > Okoe-Mensah, S. M. *Evaluation design conditions the expert-vs-auto MeSH gap: a controlled comparison of bag-of-words and BiomedBERT on the Cohen benchmark.* Submitted to the Northern European Journal of Language Technology (NEJLT). Preprint: [arXiv:2607.21685](https://arxiv.org/abs/2607.21685).
 
-The code archived with the preprint (release `v1.0-arxiv`) is on Zenodo: [10.5281/zenodo.21626925](https://doi.org/10.5281/zenodo.21626925). This repository has changed since that release.
+The code archived with the preprint (release `v1.0-arxiv`) is on Zenodo: [10.5281/zenodo.21626926](https://doi.org/10.5281/zenodo.21626926). All versions of the archive, including later ones, are listed under [10.5281/zenodo.21626925](https://doi.org/10.5281/zenodo.21626925).
 
 The original thesis:
 
