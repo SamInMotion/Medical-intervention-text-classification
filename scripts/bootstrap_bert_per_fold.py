@@ -17,7 +17,7 @@ Inputs (in outputs/):
     bert_adhd_multiseed_summary.json
 
 Outputs:
-    Console table ready for paper Table 5.
+    Console summary table.
     outputs/bert_per_fold_bootstrap.json    archive of all numbers.
 """
 
@@ -139,7 +139,7 @@ def main():
 
     print()
     print("=" * 96)
-    print("BERT multi-seed per-fold paired bootstrap (BERT side of paper Table 5)")
+    print("BERT multi-seed per-fold paired bootstrap")
     print("=" * 96)
     print(f"{'Classifier':<18} {'Topic':<10} {'n':>4} {'Mean':>9} {'SD':>8} {'95% CI':>22} {'Perm p':>8}")
     print("-" * 96)
@@ -185,7 +185,7 @@ def main():
             results["per_fold"][topic]["nb_t"] = t
             results["per_fold"][topic]["nb_p"] = p_nb
         t, p_nb = nadeau_bengio_t(pooled, k=5)
-        print(f"  {'POOLED':<10} t={t:+.3f}  p={p_nb:.4f}  (caveat: NB correction is fold-level; "
+        print(f"  {'POOLED':<10} t={t:+.3f}  p={p_nb:.4f}  (caveat: "
               f"pooled across seeds is heuristic)")
         results["per_fold"]["pooled"]["nb_t"] = t
         results["per_fold"]["pooled"]["nb_p"] = p_nb
@@ -194,7 +194,7 @@ def main():
 
     print()
     print("=" * 96)
-    print("Comparison with seed-level (n=5 per topic, n=15 pooled) used as approximation in paper v4 draft:")
+    print("Comparison with seed-level (n=5 per topic, n=15 pooled) (an earlier approximation):")
     print("=" * 96)
     SEED_LEVEL = {
         "Statins": (0.020, (-0.011, 0.052), 0.19),
@@ -219,8 +219,6 @@ def main():
     out_path.write_text(json.dumps(results, indent=2, default=str))
     print(f"\nResults archived to: {out_path}")
     print()
-    print("Drop the BERT rows of Table 5 in paper_draft_v4.tex with the per-fold values above.")
-    print("Drop the asterisk note on per-fold approximation (it is no longer needed).")
 
 
 if __name__ == "__main__":
