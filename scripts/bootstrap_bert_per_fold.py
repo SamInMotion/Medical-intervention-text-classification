@@ -100,13 +100,14 @@ def perm_p(values, seed=SEED):
 def nadeau_bengio_t(values, k=5):
     """Nadeau-Bengio corrected paired t-test for k-fold CV.
 
-    Correction factor: 1/k + n_test/n_train = 1/k + 1/(k-1).
+    Correction factor: 1/J + n_test/n_train = 1/n + 1/(k-1), where J = n is the
+    number of paired differences (k folds x repeated runs).
     Returns (t, p_two_sided) using the standard t distribution with df=n-1.
 
-    Note: this is a coarse approximation that treats all n observations as if
-    they came from a single k-fold CV. The multi-seed data has n=k*n_seeds
-    observations across seeds; we apply the correction at the fold level only.
-    Caveat documented in the printed output.
+    The n differences are treated as n resamples of k-fold cross-validation
+    (Nadeau and Bengio, 2003; Bouckaert and Frank, 2004). Folds and seeds share
+    data, so the result remains approximate. Values pooled across topics mix
+    different corpora and are descriptive only.
     """
     from scipy import stats as scipy_stats
     arr = np.asarray(values, dtype=float)
@@ -115,11 +116,11 @@ def nadeau_bengio_t(values, k=5):
         return float("nan"), float("nan")
     mean = arr.mean()
     var = arr.var(ddof=1)
-    correction = 1.0 / k + 1.0 / (k - 1)
+    correction = 1.0 / n + 1.0 / (k - 1)
     se = (var * correction) ** 0.5
     if se == 0:
         return float("nan"), float("nan")
-    t = mean / (se / (n ** 0.5))
+    t = mean / se
     p = 2 * (1 - scipy_stats.t.cdf(abs(t), df=n - 1))
     return float(t), float(p)
 
