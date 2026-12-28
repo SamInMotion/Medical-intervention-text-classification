@@ -18,25 +18,21 @@ The second strand extends the methodology to the Cohen et al. (2006) drug-class 
 
 ## Project history
 
-The original thesis code lives in the Jupyter notebooks at the repo root. These are the notebooks submitted with the thesis and they run the full experiment end-to-end.
+The original thesis code was written as Jupyter notebooks (Google Colab) and submitted with the thesis. They were at the repository root in the early `v2.0-infastructure` branch and are no longer there; `classify_abstracts_new.py` is a standalone script version of the thesis pipeline.
 
-In 2026 the notebook code was refactored into a Python package (`src/`) with tests, a CLI interface, and clearer separation between data loading, preprocessing, feature extraction, and evaluation. The refactor enabled the Cohen benchmark extension and the BiomedBERT comparison.
-
-**Original thesis code (2023):**
-- Main Classify Abstracts Code.ipynb — full classification pipeline
-- Ontology Preferred Label Groupings.ipynb — NEO ontology processing
-- `classify_abstracts_new.py` — standalone script version
+In 2026 the code was refactored into a Python package (`src/`) with tests, a command-line interface and a clearer separation between data loading, preprocessing, feature extraction and evaluation. The refactor enabled the Cohen benchmark extension and the BiomedBERT comparison.
 
 **v2.0 refactor (2026):**
-- `src/pipeline.py` — original thesis pipeline, refactored
+
+- `src/pipeline.py` — original thesis pipeline, refactored (needs the thesis data files, which are not in the repository)
 - `src/cohen_pipeline.py` — Cohen benchmark BoW pipeline
 - `src/cohen_bert_pipeline.py` — Cohen benchmark BiomedBERT pipeline
 - `src/benchmark_loader.py` — NCBI Entrez fetcher with local caching
 - `src/auto_mesh.py` — substring-match MeSH assignment
-- `src/features.py` — feature extraction (sklearn CountVectorizer replacement for original Keras Tokenizer)
+- `src/features.py` — feature extraction: Keras `Tokenizer` producing binary bag-of-words vectors (`num_words` = 1000 keeps the 999 most frequent tokens)
 - `src/bert_models.py` — BiomedBERT classifier wrapping HuggingFace transformers
 - `src/evaluation.py` — WSS@95% and other screening metrics
-- `tests/` — pytest suite for preprocessing functions
+- `tests/` — pytest suite (preprocessing, benchmark loading and WSS@95%, automatic MeSH lookup, text-mode construction)
 
 ## Cohen benchmark extension (2026)
 
@@ -77,32 +73,54 @@ The bag-of-words pipeline exhibits residual non-determinism between identical-co
 
 The analysis pipeline consists of:
 
-- `paper_experiments/parse_bow_multirun.py` — parses BoW multi-run `.txt` outputs into per-topic summary JSONs.
-- `bootstrap_paired_permutation.py` — computes per-topic and pooled bootstrap CIs and permutation p-values for the BiomedBERT multi-seed analysis from the per-fold JSONs. Produces the BERT statistics in the paper's Table 5.
-- `scripts/make_fig1_gap_forest.py` — reads all three BoW multi-run summaries and all three BiomedBERT multi-seed summaries to render the canonical Figure 1 forest plot.
-- `scripts/make_fig1_v2.py` — earlier figure generator that read only the BoW Statins summary and used hardcoded BERT values. Preserved as historical baseline; superseded by v3.
-- `scripts/make_paper_artifacts.py` and `demo_statistical_analysis.py` — pre-audit historical baselines that assume filenames without the `_seed42` suffix. Preserved as research record. The CU 178 §6 patch making them audit-aware is documented but not executed; the canonical regeneration paths are the scripts above.
+- `parse_bow_multirun.py` — parses BoW multi-run `.txt` outputs into per-topic summary JSONs (`outputs/bow_<topic>_multirun_summary.json`).
+- `scripts/bootstrap_bert_per_fold.py` — bootstrap intervals and permutation p-values for the BiomedBERT multi-seed per-fold values (`outputs/bert_per_fold_bootstrap.json`).
+- `paper_experiments/mesh_assignment_analysis.py` — expert versus mechanical assignment analysis.
+- `paper_experiments/parse_bow_experiments.py` and `paper_experiments/power_analysis.py` — the subsampling and 10-fold results, and the power analysis.
+- `paper_experiments/audit_token_lengths.py` — BiomedBERT token-length and truncation audit (downloads the tokenizer; pass `--tsv-path data/cohen/epc-ir.clean.tsv --cache-dir data/cohen/cache`).
+- `scripts/fig_design_sensitivity.py` — design-sensitivity figure (Figure 1 in the manuscript; values hardcoded from the summaries above).
+- `scripts/make_fig1_gap_forest.py` — cross-topic forest plot (Figure 2 in the manuscript; see Known issues).
+- Historical, not runnable on the current outputs because they expect filenames without the `_seed` suffix: `bootstrap_paired_permutation.py`, `demo_statistical_analysis.py`, `scripts/make_paper_artifacts.py`. Superseded generators are in `archive/`.
 
 Per-claim-to-data mapping with regeneration commands is in [REPRODUCING.md](REPRODUCING.md).
 
 ## Repository layout
 
-```
 .
-├── README.md                          # this file
-├── REPRODUCING.md                     # paper claims mapped to data and commands
-├── data/                              # benchmark data (raw files gitignored, see data/README.md)
-├── src/                               # Python package
-├── tests/                             # pytest suite
-├── paper_experiments/                           # standalone analysis and figure scripts
-├── notebooks/                         # Colab notebooks for BiomedBERT runs
-├── outputs/                           # paper-cited data files
-│   └── archive/                       # superseded outputs with provenance
-└── paper/
-    └── archive/                       # April analysis drafts, superseded
-```
 
-Active paper drafts live outside the repository as working state. They move into `paper/archive/` once superseded by the next version. Both archive directories contain a README documenting provenance of every file.
+|-- README.md # this file
+
+|-- REPRODUCING.md # paper claims mapped to data and commands
+
+|-- PROVENANCE.md # claim-to-source ledger
+
+|-- MANIFEST.md # why each tracked file is in the repository
+
+|-- data/ # Cohen TSV and the tracked PubMed cache (see Setup)
+
+|-- src/ # Python package
+
+|-- tests/ # pytest suite
+
+|-- scripts/ # analysis and figure scripts (see scripts/README.md)
+
+|-- paper_experiments/ # robustness analyses, power analysis, token audit
+
+|-- notebooks/ # Colab notebooks for the BiomedBERT runs
+
+|-- outputs/ # paper-cited data files
+
+| `-- archive/ # superseded outputs with provenance
+
+|-- archive/ # superseded scripts and figures
+
+|-- docs/ # working documents; some are superseded (see Known issues)
+
+`-- parse_bow_multirun.py, bootstrap_paired_permutation.py, demo_statistical_analysis.py,
+bow_stats_results.json, classify_abstracts_new.py # root-level scripts and data
+
+
+Paper drafts are kept outside the repository. `outputs/archive/` has a README that documents its files; `archive/` does not.
 
 ## Setup
 
@@ -114,9 +132,17 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Place the original thesis data files (abstracts.tsv, neo.json, med-stopwords.txt) in the `data/` directory. See `data/README.md` for details.
+`requirements.txt` covers the bag-of-words pipeline and the shared utilities. The BiomedBERT pipeline also needs PyTorch and Hugging Face `transformers`; `requirements-bert.txt` lists them as minimum versions (the reported runs used Colab T4 GPUs).
 
-The Cohen benchmark loader fetches and caches abstracts on first run. An NCBI Entrez email address is required (passed via `--email` on the command line) to comply with the Entrez usage policy.
+The thesis workflows need the original thesis data files (`abstracts.tsv`, `neo.json`, `med-stopwords.txt`) in `data/`. They are not in this repository, so `python -m src.pipeline` cannot be run from a fresh clone. See `data/README.md`.
+
+The Cohen pipelines read cached PubMed records from `data/cohen/cache/`, which is gitignored. The repository tracks the same 6,216 records in `data/cohen/pubmed_cache/`; copy them once to run offline on the records behind the reported results:
+
+```bash
+cp -r data/cohen/pubmed_cache data/cohen/cache
+```
+
+Without the copy the loader fetches current records from NCBI, which can differ from the cached ones because MeSH indexing changes over time. An NCBI Entrez email address (`--email`) is required in either case by the Entrez usage policy.
 
 For reproducing specific paper claims, see [REPRODUCING.md](REPRODUCING.md).
 
@@ -157,27 +183,42 @@ python -m src.cohen_bert_pipeline \
   --topic Statins \
   --email your.email@example.com \
   --text-mode title_abstract_mesh \
+  --batch-size 16 --fp16 \
   --seed 42 \
   --output-file outputs/bert_statins_title_abstract_mesh_seed42.txt
 ```
 
 The BiomedBERT pipeline writes per-fold raw values to a `.json` sibling next to the `.txt` output. The audit notebook (`notebooks/cohen_bert_audit.ipynb`) orchestrates the full three-topic by four-mode by single-seed audit run. The multi-seed notebook (`notebooks/cohen_bert_multiseed.ipynb`) extends to five seeds for the two central modes on each topic.
 
-**Regenerate paper statistics and figure:**
+**Regenerate paper statistics and figures** (run from the repository root; each script overwrites its output files):
 
 ```bash
-# Table 5 BERT statistics from multi-seed JSONs
-python bootstrap_paired_permutation.py
+# BoW multi-run summaries from outputs/bow_<topic>_run<N>.txt
+python parse_bow_multirun.py --all --runs-dir outputs --output-dir outputs
 
-# Figure 1 forest plot from all six summary JSONs
-python scripts/make_fig1_gap_forest.py
+# BiomedBERT bootstrap intervals and permutation p-values from the multi-seed summaries
+python scripts/bootstrap_bert_per_fold.py
+
+# subsampling and 10-fold results, then the power analysis
+python paper_experiments/parse_bow_experiments.py
+python paper_experiments/power_analysis.py
+
+# design-sensitivity figure
+python scripts/fig_design_sensitivity.py
+
+# expert-vs-mechanical assignment analysis (needs the cache copy above)
+python -m paper_experiments.mesh_assignment_analysis --topic Statins --email you@example.com
 ```
+
+These commands reproduce the committed outputs from the archived per-fold files, apart from line endings and PDF creation dates. The forest plot `scripts/make_fig1_gap_forest.py` is covered under Known issues.
 
 **Run tests:**
 
 ```bash
 pytest
 ```
+
+`tests/test_cohen_pipeline.py` imports TensorFlow; the other three test files run without it.
 
 ## Workflow configurations
 
@@ -201,15 +242,24 @@ The Cohen benchmark extension fixes Workflow 8 and varies the text mode and the 
 
 ## What's next
 
-- **Multi-seed BiomedBERT extended to all topic-mode combinations.** The current multi-seed analysis covers Statins across five seeds for the two H-Pub2-critical modes (`title_abstract_mesh` and `auto_mesh`). Multi-seed analysis is complete for all three topics (Statins, Opioids, ADHD) with five seeds each for the H-Pub2-critical modes. Extending to five seeds across all topic-mode combinations would tighten the null-finding CIs.
+Possible extensions, none of them committed:
 
-- **Audit-aware paper-artifact pipeline.** `scripts/make_paper_artifacts.py` and `demo_statistical_analysis.py` are preserved as pre-audit historical baselines and assume filenames without the `_seed42` suffix. The patch to read from `analysis_results_full_v2.json` and expose the multi-run BoW ribbon is documented but not executed; the canonical regeneration paths run through `bootstrap_paired_permutation.py` and `scripts/make_fig1_gap_forest.py` instead.
+- **Matched designs.** Run BiomedBERT under 10-fold cross-validation, run learning curves at several training fractions, and add a title plus abstract plus mechanical-MeSH condition so that the expert and mechanical inputs differ only in how the terms were assigned.
+- **More BiomedBERT coverage.** The multi-seed analysis covers all three topics with five seeds for the two central modes (`title_abstract_mesh` and `auto_mesh`); the `abstract` and `title_abstract` modes have a single seed-42 run.
+- **More Cohen topics.** Twelve further topics are available in the benchmark. Whether they would narrow the pooled intervals depends on each topic's size and inclusion rate.
+- **Other terminologies.** The thesis used NEO and this extension uses MeSH. Testing SNOMED CT, UMLS or other terminologies would need a benchmark with suitable annotations.
+- **Other transformer architectures.** BiomedBERT-base is one model in a wider family; BioBERT, BioLinkBERT, larger biomedical models and recent biomedical large language models are natural comparators.
 
-- **Extension to remaining Cohen topics.** Twelve more topics are available in the benchmark. Adding them would tighten the pooled CIs substantially and let the cross-classifier comparison rest on a wider topic base.
+## Known issues
 
-- **Alternative biomedical ontologies.** The thesis tested NEO. The Cohen extension tests MeSH. Whether the topic-stratified absorption finding holds with SNOMED-CT, UMLS, or domain-specific ontologies is an open question that requires either a new benchmark or a re-annotation of an existing one.
+These are open and are removed from this list when fixed.
 
-- **Alternative transformer architectures.** BiomedBERT-base is one model in a wider family. BioBERT, BiomedBERT-large, BioLinkBERT, and recent biomedical large language models would be natural comparators.
+- The Nadeau-Bengio fields (`nb_t`, `nb_p`) in `outputs/bert_per_fold_bootstrap.json` are computed incorrectly (the corrected standard error is divided by the square root of n a second time), `bow_stats_results.json` uses mean/SD, and `analysis_results_full_v2.json` records a correction factor of 1.0. The manuscript does not use them.
+- `scripts/make_fig1_gap_forest.py` on this branch writes `fig1_gap_forest_v3.*` and annotates the BoW Statins point with an incorrect attribution to Cohen et al. (2006); the shipped `outputs/fig1_gap_forest.*` carries the same label.
+- `paper_experiments/audit_token_lengths.py` defaults to `data/` paths that do not exist; pass `--tsv-path` and `--cache-dir`.
+- `docs/Cohen_BERT_Extension_Results_Consolidation_v4.md` and parts of `REPRODUCING.md` predate the final analysis; their minimum-detectable-effect values (0.085, 0.189, 0.286) and the BiomedBERT Statins interval [-0.011, +0.052] are superseded.
+- `paper_experiments/audit_bow_bert_data_parity.md` states that the mechanical-MeSH input includes the title; it does not.
+- BoW per-fold results are not exactly reproducible between reruns (see above), so the archived outputs, not a rerun, are the reference for the reported numbers.
 
 ## Citation
 
