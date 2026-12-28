@@ -206,3 +206,11 @@ claim, no document. Orphans should be removed or documented.
 | `tests/test_benchmark_loader.py` | cited in PROVENANCE.md; test |
 | `tests/test_cohen_pipeline.py` | cited in PROVENANCE.md; test |
 | `tests/test_preprocessing.py` | cited in PROVENANCE.md; test |
+
+## Added in the 2026-12 audit pass
+
+| File | Why it is in the repository |
+|---|---|
+| `CITATION.cff` | citation metadata read by GitHub and Zenodo |
+| `.github/workflows/tests.yml` | runs the test suite on every push and pull request |
+| `requirements-bert.txt` | extra dependencies for the BiomedBERT pipeline |

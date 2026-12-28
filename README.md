@@ -144,6 +144,16 @@ cp -r data/cohen/pubmed_cache data/cohen/cache
 
 Without the copy the loader fetches current records from NCBI, which can differ from the cached ones because MeSH indexing changes over time. An NCBI Entrez email address (`--email`) is required in either case by the Entrez usage policy.
 
+### Quick start
+
+With the cache copied as above, the smallest topic runs end to end on a laptop CPU in about a minute:
+
+```bash
+python -m src.cohen_pipeline --topic ADHD --text-mode abstract --kfold 5 --email you@example.com
+```
+
+It prints per-fold accuracy, AUC and WSS@95% for the baseline and the L2-regularised model, then their means. One run on a Windows laptop (TensorFlow 2.21, CPU) took 56 seconds and gave a baseline WSS@95% of 0.445 (SD 0.235 across folds). Values change slightly between runs because of the non-determinism described below.
+
 For reproducing specific paper claims, see [REPRODUCING.md](REPRODUCING.md).
 
 ## Usage
