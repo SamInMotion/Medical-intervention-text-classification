@@ -7,7 +7,7 @@
 #   2. The v2.0-infastructure branch does not hide a CountVectorizer features.py
 #
 # Run from inside the local repo:
-#   cd /c/Users/samue.KITAB/Medical-intervention-text-classification
+#   cd /path/to/Medical-intervention-text-classification
 #   bash paper_experiments/verify_setup.sh
 # ============================================================================
 

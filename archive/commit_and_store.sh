@@ -18,7 +18,7 @@
 #   bash paper_experiments/commit_and_store.sh
 #
 # Or with explicit source directory:
-#   bash paper_experiments/commit_and_store.sh /c/Users/samue.KITAB/Downloads
+#   bash paper_experiments/commit_and_store.sh /path/to/Downloads
 # ============================================================================
 
 set -u
