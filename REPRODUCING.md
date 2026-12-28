@@ -1,5 +1,7 @@
 # REPRODUCING.md
 
+> References to "ledger #N" in this file point to the internal ledger in `docs/provenance_ledger_v7_7.md`. The root `PROVENANCE.md` is the reader-facing claim-to-source map.
+
 How to reproduce every numerical claim in the manuscript from the data in this
 repository.
 
@@ -157,23 +159,24 @@ Subsampled Statins n=803: sum of `diff` over 35 rows ÷ 35 = **+0.0332**.
 Subsampling is stratified: `train_test_split(train_size=subsample_n,
 random_state=subsample_seed, stratify=df["labels"])` in `src/cohen_pipeline.py`.
 
-`make_fig2_design_sensitivity.py` hardcodes every row including the stale BERT
-interval `-0.011, +0.052`. It must be edited by hand when Table 5 is corrected.
-Two design-sensitivity generators exist (`make_fig2_design_sensitivity.py` and
-`scripts/fig_design_sensitivity.py`) and which produced
-`fig_design_sensitivity_final.pdf` is unresolved, ledger #32.
+`scripts/fig_design_sensitivity.py` regenerates `outputs/fig_design_sensitivity_final.pdf`
+and `.png`; the committed figure was regenerated with it in December 2026. The earlier
+`archive/make_fig2_design_sensitivity.py` hardcodes every row, including a superseded
+BiomedBERT interval (`-0.011, +0.052`), and is kept as a historical record.
 
-### Table 10 — empirical power analysis
+### Table 9 (Table 10 in earlier drafts) — empirical power analysis
 
 | | |
 |---|---|
 | Source | `bow_stats_results.json` (repository root) |
 | Underlying runs | `outputs/archive/bow_statins_smoke.txt`, `outputs/bow_opiods_text_modes.txt`, `outputs/bow_adhd_text_modes.txt`, all 2026-06-18 |
 | Regenerate | `python paper_experiments/power_analysis.py` |
-| Status | **V** for the arithmetic; **P** for the basis (ledger #22) |
+| Status | exact values **V**; the normal-approximation values from earlier drafts are superseded (ledger #22) |
 
-MDE = (z₀.₉₇₅ + z₀.₈) × SD / √5 gives 0.0852, 0.1892, 0.2857 against the
-reported 0.085, 0.189, 0.286.
+The manuscript reports the exact noncentral-t minimum detectable effects (0.114,
+0.254, 0.384), computed by `paper_experiments/power_analysis.py`. The normal-approximation
+values (0.0852, 0.1892, 0.2857) are also written to
+`paper_experiments/outputs/power_analysis.md` and are not used in the manuscript.
 
 **Correction to the previous version of this file**, which claimed the Statins
 row came from `bow_statins_run1.txt`. It does not. `bow_stats_results.json`
@@ -244,11 +247,12 @@ maxima are Statins 0.2636, Opioids 0.1800, ADHD 0.2810.
 | Source | `src/auto_mesh.py`, `build_mesh_vocabulary(cache_dir, min_length=4)` |
 | Status | **P** (ledger #26) |
 
-The vocabulary is 4,740 terms built from all 6,216 cached records. The three
-topics under study total 5,319 articles, so roughly 900 records from Cohen topics
-not used in the paper contribute terms. §3.2's "the topic's cached records" is
-inaccurate. Matching is bare substring containment with a four-character floor
-and no word boundaries.
+The vocabulary is 4,740 terms built from all 6,216 cached records. All of those
+records belong to the three topics under study. About 900 of them are not among the
+5,319 classified articles (benchmark rows without a retrievable abstract were dropped
+from classification), but their MeSH terms still contribute to the vocabulary.
+Matching is bare substring containment with a four-character floor and no word
+boundaries.
 
 ---
 
