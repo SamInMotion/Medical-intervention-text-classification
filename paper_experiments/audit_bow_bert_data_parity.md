@@ -17,7 +17,7 @@ For a given text mode, both pipelines build the same `parts = [title?, abstract,
 | `abstract` | `[abstract]` |
 | `title_abstract` | `[title, abstract]` |
 | `title_abstract_mesh` | `[title, abstract, " ".join(expert_mesh)]` |
-| `auto_mesh` | `[title, abstract, " ".join(auto_mesh_terms)]` |
+| `auto_mesh` | `[abstract, " ".join(auto_mesh_terms)]` |
 
 Same string. Same source data. **No asymmetry up to this point.**
 

@@ -1,3 +1,5 @@
+> **Superseded (December 2026).** This document predates the final analysis. The BiomedBERT Statins interval is [-0.021, +0.062] and the exact minimum detectable effects are 0.114, 0.254 and 0.384 (see README.md and REPRODUCING.md). The tables below are kept as a historical record.
+
 # Cohen BERT Extension — Results Consolidation v4
 
 **Supersedes:** v3 (June 26, 2026)

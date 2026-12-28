@@ -24,8 +24,8 @@ from src.benchmark_loader import load_cohen_topic
 
 
 OUTPUT_DIR = Path("paper_experiments/outputs")
-DEFAULT_TSV = "data/epc-ir.clean.tsv"
-DEFAULT_CACHE = "data/pubmed_cache"
+DEFAULT_TSV = "data/cohen/epc-ir.clean.tsv"
+DEFAULT_CACHE = "data/cohen/pubmed_cache"
 TOPICS = ("Statins", "Opiods", "ADHD")
 BERT_MAX_LEN = 512
 MODEL_ID = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract"
