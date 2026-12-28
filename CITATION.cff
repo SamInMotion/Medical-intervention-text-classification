@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the manuscript below."
+title: "Medical-intervention-text-classification"
+type: software
+authors:
+  - family-names: "Okoe-Mensah"
+    given-names: "Samuel M."
+repository-code: "https://github.com/SamInMotion/Medical-intervention-text-classification"
+license: MIT
+abstract: "Ontology-informed text classification for systematic-review screening, with an evaluation of expert versus mechanical MeSH assignment on the Cohen benchmark using bag-of-words and BiomedBERT classifiers."
+keywords:
+  - systematic review screening
+  - text classification
+  - MeSH
+  - evaluation design
+preferred-citation:
+  type: article
+  title: "Evaluation design conditions the expert-vs-auto MeSH gap: a controlled comparison of bag-of-words and BiomedBERT on the Cohen benchmark"
+  authors:
+    - family-names: "Okoe-Mensah"
+      given-names: "Samuel M."
+  journal: "arXiv preprint arXiv:2607.21685"
+  year: 2026
+  url: "https://arxiv.org/abs/2607.21685"
