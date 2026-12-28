@@ -257,7 +257,7 @@ Possible extensions, none of them committed:
 
 These are open and are removed from this list when fixed.
 
-- The Nadeau-Bengio fields (`nb_t`, `nb_p`) in `outputs/bert_per_fold_bootstrap.json` are computed incorrectly (the corrected standard error is divided by the square root of n a second time), `bow_stats_results.json` uses mean/SD, and `analysis_results_full_v2.json` records a correction factor of 1.0. The manuscript does not use them.
+- The Nadeau-Bengio fields (`nb_t`, `nb_p`) in `outputs/bert_per_fold_bootstrap.json` are computed incorrectly by `scripts/bootstrap_bert_per_fold.py` and should not be used. The manuscript does not use them.
 - `paper_experiments/audit_token_lengths.py` defaults to `data/` paths that do not exist; pass `--tsv-path` and `--cache-dir`.
 - `docs/Cohen_BERT_Extension_Results_Consolidation_v4.md` and parts of `REPRODUCING.md` predate the final analysis; their minimum-detectable-effect values (0.085, 0.189, 0.286) and the BiomedBERT Statins interval [-0.011, +0.052] are superseded.
 - `paper_experiments/audit_bow_bert_data_parity.md` states that the mechanical-MeSH input includes the title; it does not.
