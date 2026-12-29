@@ -166,7 +166,7 @@ source venv/bin/activate  # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-`requirements.txt` covers the bag-of-words pipeline and the shared utilities. The BiomedBERT pipeline also needs PyTorch and Hugging Face `transformers`; `requirements-bert.txt` lists them as minimum versions (the reported runs used Colab T4 GPUs).
+`requirements.txt` covers the bag-of-words pipeline and the shared utilities. `constraints.txt` records the exact versions used for the verified runs (the 55 tests and the quick start); install with `pip install -r requirements.txt -c constraints.txt` to reproduce that environment. The BiomedBERT pipeline also needs PyTorch and Hugging Face `transformers`; `requirements-bert.txt` lists them as minimum versions (the reported runs used Colab T4 GPUs).
 
 The thesis workflows need the original thesis data files (`abstracts.tsv`, `neo.json`, `med-stopwords.txt`) in `data/`. They are not in this repository, so `python -m src.pipeline` cannot be run from a fresh clone. See `data/README.md`.
 

@@ -215,3 +215,4 @@ claim, no document. Orphans should be removed or documented.
 | `.github/workflows/tests.yml` | runs the test suite on every push and pull request |
 | `requirements-bert.txt` | extra dependencies for the BiomedBERT pipeline |
 | `docs/provenance_ledger_v7_7.md` | internal ledger from the 2026 reproducibility pass (the previous PROVENANCE.md) |
+| `constraints.txt` | exact package versions of the verified environment, used by CI |
